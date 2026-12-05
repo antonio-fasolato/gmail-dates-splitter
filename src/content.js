@@ -4,7 +4,7 @@
   const { parseGmailDate, bounds, groupFor } = globalThis.GmailDateGroups;
   const keys = ['today', 'yesterday', 'week', 'month', 'older'];
   const labels = Object.fromEntries(keys.map((key) => [key, chrome.i18n.getMessage(key)]));
-  const headerHeight = 32;
+  let headerHeight = 32;
   const headerGap = 4;
   const first = 'data-gdg-first';
   const stub = 'data-gdg-stub';
@@ -150,8 +150,18 @@
     document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
   }
 
-  chrome.storage.local.get('collapsed').then((data) => {
+  function applyAppearance(value) {
+    headerHeight = globalThis.GmailDateAppearance.apply(document.documentElement, value);
+    lastPad = null;
+    if (observer) render();
+  }
+
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === 'local' && changes.appearance) applyAppearance(changes.appearance.newValue);
+  });
+  chrome.storage.local.get(['collapsed', 'appearance']).then((data) => {
     if (Array.isArray(data.collapsed)) collapsed = new Set(data.collapsed.filter((id) => keys.includes(id)));
+    applyAppearance(data.appearance);
   }).catch((error) => {
     console.warn('[Gmail Date Groups] Could not load collapsed groups', error);
   }).finally(start);

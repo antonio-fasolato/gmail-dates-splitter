@@ -5,10 +5,11 @@
   "version": "1.0.0",
   "default_locale": "en",
   "permissions": ["storage"],
+  "options_page": "src/options.html",
   "content_scripts": [
     {
       "matches": ["https://mail.google.com/*"],
-      "js": ["src/dates.js", "src/content.js"],
+      "js": ["src/dates.js", "src/appearance.js", "src/content.js"],
       "css": ["src/content.css"],
       "run_at": "document_idle"
     }
