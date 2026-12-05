@@ -8,6 +8,7 @@ Gmail Date Groups is a dependency-free Chromium Manifest V3 extension adapted fr
 - `src/dates.js`: Gmail date parsing and local-calendar grouping; also exports a CommonJS API for tests.
 - `src/content.js`: Gmail DOM integration, event handling, refresh, and persisted collapse state.
 - `src/content.css`: row padding, bands, and collapsed-row styling.
+- `src/reading-separators.js`: inbox-only reading separator controls and local persistence.
 - `src/appearance.js`: shared appearance defaults, validation, color derivation, and CSS variables.
 - `src/options.html`, `src/options.css`, `src/options.js`: localized options page and live preview.
 - `_locales/en/messages.json`, `_locales/it/messages.json`: extension metadata and group labels.
@@ -16,7 +17,9 @@ Gmail Date Groups is a dependency-free Chromium Manifest V3 extension adapted fr
 
 ## Behavior and constraints
 
-Run only in the top frame of `https://mail.google.com/*`; avoid adding broad permissions, remote code, network requests, analytics, or message-data storage. `chrome.storage.local` stores the `collapsed` array of group IDs and the `appearance` settings object. Its state applies across lists and accounts in a browser profile; it is not migrated from userscript storage.
+Run only in the top frame of `https://mail.google.com/*`; avoid adding broad permissions, remote code, network requests, analytics, or message-content storage. `chrome.storage.local` stores the `collapsed` array, the `appearance` settings, and reading separators with neighboring conversation identifiers and inbox location. Its state is not migrated from userscript storage.
+
+Reading separators are shown only between adjacent identifiable inbox rows. Gmail's visible page does not establish whether an absent conversation was deleted or whether an inbox boundary is real. Preserve saved separators in uncertain cases; do not infer deletion or remove separators simply because rows disappear. The current implementation does not move separators after a deletion or automatically clean up at inbox boundaries.
 
 Classify dates by local calendar day, with Monday starting the week and precedence Today, Yesterday, This week, This month, Older. Date parsing uses the Gmail document language for ambiguous numeric dates, not the extension UI language. A date that cannot be parsed inherits the previous row's group, defaulting to Today. Preserve the original ordering and show counts per contiguous run of currently loaded rows. Collapse is keyed by group ID, not individual runs.
 

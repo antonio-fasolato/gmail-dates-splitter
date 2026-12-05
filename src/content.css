@@ -38,3 +38,93 @@ tr.zA[data-gdg-stub] > td {
 }
 tr.zA[data-gdg-stub] > td > * { display: none !important; }
 tr.zA[data-gdg-hidden] { display: none !important; }
+
+tr.zA:has(.gdg-reading-controls) { position: relative !important; }
+tr.zA[data-gdg-reading-line]::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--gdg-reading-color, #1a73e8);
+  z-index: 4;
+  pointer-events: none;
+}
+.gdg-reading-controls {
+  position: absolute;
+  z-index: 6;
+  right: 8px;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  opacity: 0;
+  pointer-events: none;
+}
+.gdg-reading-controls:is(.gdg-reading-add, .gdg-reading-existing) {
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+}
+.gdg-reading-options:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+tr.zA:hover .gdg-reading-controls, .gdg-reading-controls:has(:focus-visible) {
+  opacity: 1;
+  pointer-events: auto;
+}
+.gdg-reading-controls button, .gdg-reading-controls input {
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid #777;
+  border-radius: 4px;
+  background: #fff;
+  color: #222;
+  cursor: pointer;
+  font: 18px/20px Arial, sans-serif;
+}
+.gdg-reading-controls .gdg-reading-swatch {
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #555;
+}
+.gdg-reading-controls .gdg-reading-swatch[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px #202124;
+}
+.gdg-reading-controls :is(button, input):focus-visible {
+  outline: 2px solid #202124;
+  outline-offset: 3px;
+}
+.gdg-reading-controls button, .gdg-reading-color-wrapper {
+  position: relative;
+}
+.gdg-reading-color-wrapper {
+  display: inline-flex;
+}
+.gdg-reading-controls button::after, .gdg-reading-color-wrapper::after {
+  content: attr(data-gdg-tooltip);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translateX(-50%);
+  z-index: 10;
+  padding: 5px 8px;
+  border-radius: 4px;
+  background: #202124;
+  color: #fff;
+  font: 12px/1.3 Arial, sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+}
+.gdg-reading-controls button:is(:hover, :focus-visible)::after,
+.gdg-reading-color-wrapper:is(:hover, :focus-within)::after {
+  opacity: 1;
+  visibility: visible;
+}
