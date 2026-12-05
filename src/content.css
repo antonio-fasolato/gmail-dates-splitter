@@ -1,0 +1,40 @@
+:root { --gdg-pad: 32px; }
+:is(tr.zA[data-gdg-first], tr.zA[data-gdg-stub]) > td {
+  padding-top: var(--gdg-pad) !important;
+}
+:is(tr.zA[data-gdg-first], tr.zA[data-gdg-stub]) {
+  position: relative !important;
+}
+:is(tr.zA[data-gdg-first], tr.zA[data-gdg-stub])::before {
+  content: "▾\00a0\00a0" attr(data-gdg-label);
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--gdg-header-height, 32px);
+  box-sizing: border-box;
+  padding-left: 16px;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  pointer-events: none;
+  font-family: var(--gdg-font-family, "Google Sans", Roboto, Arial, sans-serif);
+  font-weight: var(--gdg-font-weight, 500);
+  font-size: var(--gdg-font-size, 13px);
+  line-height: 1.5;
+  color: var(--gdg-foreground, #5a4a12);
+  background: var(--gdg-background, #fdf3c4);
+  border-bottom: 1px solid rgba(90, 74, 18, .15);
+}
+tr.zA[data-gdg-stub]::before { content: "▸\00a0\00a0" attr(data-gdg-label); }
+:is(tr.zA[data-gdg-first], tr.zA[data-gdg-stub])[data-gdg-hot]::before { background: var(--gdg-hover, #fbeaa6); }
+:is(tr.zA[data-gdg-first], tr.zA[data-gdg-stub])[data-gdg-hot] { cursor: pointer; }
+tr.zA[data-gdg-stub] > td {
+  padding-bottom: 0 !important;
+  height: 0 !important;
+  line-height: 0 !important;
+  font-size: 0 !important;
+}
+tr.zA[data-gdg-stub] > td > * { display: none !important; }
+tr.zA[data-gdg-hidden] { display: none !important; }
