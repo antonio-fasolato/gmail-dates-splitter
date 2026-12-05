@@ -6,6 +6,7 @@
   <title>Gmail Date Groups</title>
   <link rel="stylesheet" href="options.css">
   <script defer src="appearance.js"></script>
+  <script defer src="reading-settings.js"></script>
   <script defer src="options.js"></script>
 </head>
 <body>
@@ -62,6 +63,24 @@
         <button type="button" id="reset" data-i18n="resetButton"></button>
       </div>
       <p id="status" role="status" aria-live="polite"></p>
+    </form>
+    <form id="reading-form">
+      <fieldset>
+        <legend data-i18n="readingSettingsHeading"></legend>
+        <p data-i18n="readingSettingsDescription"></p>
+        <div class="field">
+          <div class="control">
+            <label><input id="reading-enabled" type="checkbox"> <span data-i18n="readingEnabled"></span></label>
+            <button type="button" data-reading-reset="enabled" data-i18n="resetOption"></button>
+          </div>
+        </div>
+        <div id="reading-colors"></div>
+      </fieldset>
+      <div class="actions">
+        <button type="submit" data-i18n="saveButton"></button>
+        <button type="button" id="reading-reset-all" data-i18n="resetButton"></button>
+      </div>
+      <p id="reading-status" role="status" aria-live="polite"></p>
     </form>
   </main>
 </body>

@@ -33,13 +33,15 @@ Open the extension's details on your browser's extensions page and select **Exte
 
 In the inbox, hover over a conversation and select **+** to add a line below it. Hover over the line's upper conversation and select **⋯** to choose a preset color, open the custom color picker, or delete it. Separators are saved locally and are shown only when the two original neighboring conversations are visible and adjacent. One separator is allowed per pair. The control is available only when Gmail exposes identifiers for both rows; it is not shown at the end of the currently loaded page.
 
+In **Extension options → Reading separators**, you can disable the feature or customize its six preset colors. Color controls are disabled when the feature is unchecked, and their values are preserved. Save the settings to apply them to open Gmail tabs. Disabling hides the controls and lines without deleting saved separators; enabling it restores them. The first preset is used for new lines. Changing the presets does not change existing lines. Each setting can be reset individually before saving, or all reading-separator settings can be restored immediately.
+
 Gmail does not reliably reveal whether an absent conversation was deleted or is merely on another page. Consequently, the extension retains the saved separator when either neighbor is absent; it does not automatically move it or delete it at an inbox boundary. The line reappears if the original pair becomes adjacent again.
 
 This repository contains source for a Manifest V3 extension; it does not imply a Chrome Web Store release. Chromium-based browsers that support Manifest V3, content scripts, and the Chrome storage and internationalization APIs should be compatible.
 
 ## Privacy and permissions
 
-The extension runs only on `https://mail.google.com/*`. It reads message-list date text in the page to calculate groups and modifies the list's presentation. It does not send message data to a server, use analytics, or access Gmail through an API. The **storage** permission saves collapsed group names, appearance settings, and reading separators (including neighboring conversation identifiers and inbox location) in your browser's local extension storage; they are not synchronized through extension sync storage. Removing the extension removes its local extension data.
+The extension runs only on `https://mail.google.com/*`. It reads message-list date text in the page to calculate groups and modifies the list's presentation. It does not send message data to a server, use analytics, or access Gmail through an API. The **storage** permission saves collapsed group names, appearance and reading-separator settings, and reading separators (including neighboring conversation identifiers and inbox location) in your browser's local extension storage; they are not synchronized through extension sync storage. Removing the extension removes its local extension data.
 
 ## Limitations
 

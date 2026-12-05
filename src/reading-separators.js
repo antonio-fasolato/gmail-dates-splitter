@@ -1,15 +1,9 @@
 (function () {
   'use strict';
 
-  const defaultColor = '#1a73e8';
-  const presetColors = [
-    ['#1a73e8', 'readingBlue'],
-    ['#d93025', 'readingRed'],
-    ['#f9ab00', 'readingOrange'],
-    ['#188038', 'readingGreen'],
-    ['#9334e6', 'readingPurple'],
-    ['#5f6368', 'readingGray']
-  ];
+  const readingSettings = globalThis.GmailReadingSettings;
+  let settings = readingSettings.normalize();
+  let settingsRevision = 0;
   let separators = [];
   let ready = false;
   const rowControls = new WeakMap();
@@ -71,7 +65,7 @@
 
   function render(container) {
     const scope = inboxScope();
-    if (!ready || !scope) {
+    if (!ready || !scope || !settings.enabled) {
       clear(container);
       return;
     }
@@ -87,7 +81,8 @@
       const existing = separators.find((item) => item.scope === scope && item.upper === upper && item.lower === lower);
       const state = rowControls.get(row);
       if (state && state.scope === scope && state.upper === upper && state.lower === lower &&
-          state.existing === existing && state.controls.parentElement === row.firstElementChild) continue;
+          state.existing === existing && state.settings === settings &&
+          state.controls.parentElement === row.firstElementChild) continue;
       clearRow(row);
       const controls = document.createElement('div');
       controls.className = 'gdg-reading-controls';
@@ -123,8 +118,9 @@
           swatches.forEach(({ element, value: preset }) =>
             element.setAttribute('aria-pressed', String(preset === value)));
         }
-        for (const [value, message] of presetColors) {
-          const swatch = button('', chrome.i18n.getMessage(message), () => {
+        for (const [index, value] of settings.colors.entries()) {
+          const label = `${chrome.i18n.getMessage('readingPresetColor')} ${index + 1}: ${value}`;
+          const swatch = button('', label, () => {
             applyColor(value);
             save();
           });
@@ -145,14 +141,14 @@
         controls.classList.add('gdg-reading-add');
         controls.append(button('+', chrome.i18n.getMessage('readingAdd'), () => {
           if (!separators.some((item) => item.scope === scope && item.upper === upper && item.lower === lower)) {
-            separators.push({ scope, upper, lower, color: defaultColor });
+            separators.push({ scope, upper, lower, color: settings.colors[0] });
             save();
             redraw();
           }
         }));
       }
       row.firstElementChild.append(controls);
-      rowControls.set(row, { controls, scope, upper, lower, existing });
+      rowControls.set(row, { controls, scope, upper, lower, existing, settings });
     }
   }
 
@@ -160,11 +156,18 @@
     if (typeof globalThis.GmailDateGroupsRender === 'function') globalThis.GmailDateGroupsRender();
   }
 
-  chrome.storage.local.get('readingSeparators').then((data) => {
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== 'local' || !changes.readingSettings) return;
+    settingsRevision++;
+    settings = readingSettings.normalize(changes.readingSettings.newValue);
+    redraw();
+  });
+  chrome.storage.local.get(['readingSeparators', 'readingSettings']).then((data) => {
     if (Array.isArray(data.readingSeparators)) {
       separators = data.readingSeparators.filter((item) => item && typeof item.scope === 'string' &&
         typeof item.upper === 'string' && typeof item.lower === 'string' && /^#[0-9a-f]{6}$/i.test(item.color));
     }
+    if (settingsRevision === 0) settings = readingSettings.normalize(data.readingSettings);
     ready = true;
     redraw();
   }).catch((error) => {
