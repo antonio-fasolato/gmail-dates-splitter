@@ -1,0 +1,9 @@
+{
+  "extensionName": { "message": "Gmail Date Groups" },
+  "extensionDescription": { "message": "Organize Gmail messages with collapsible date separators." },
+  "today": { "message": "Today" },
+  "yesterday": { "message": "Yesterday" },
+  "week": { "message": "This week" },
+  "month": { "message": "This month" },
+  "older": { "message": "Older" }
+}

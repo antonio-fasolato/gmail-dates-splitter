@@ -1,0 +1,9 @@
+{
+  "extensionName": { "message": "Gmail Date Groups" },
+  "extensionDescription": { "message": "Organizza i messaggi di Gmail con separatori di data comprimibili." },
+  "today": { "message": "Oggi" },
+  "yesterday": { "message": "Ieri" },
+  "week": { "message": "Questa settimana" },
+  "month": { "message": "Questo mese" },
+  "older": { "message": "Più vecchi" }
+}
