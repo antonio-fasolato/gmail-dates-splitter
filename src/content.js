@@ -165,12 +165,16 @@
     let hotRow = null;
     window.addEventListener('mousemove', (event) => {
       if (!contextAvailable()) return;
+      globalThis.GmailReadingSeparators.updateHover(event);
       const row = bandRowAt(event);
       if (row === hotRow) return;
       if (hotRow) hotRow.removeAttribute(hot);
       hotRow = row;
       if (row) row.setAttribute(hot, '1');
     }, { capture: true, passive: true, signal: listeners.signal });
+    const clearHover = globalThis.GmailReadingSeparators.clearHover;
+    document.addEventListener('mouseleave', clearHover, { signal: listeners.signal });
+    window.addEventListener('scroll', clearHover, { capture: true, passive: true, signal: listeners.signal });
     render();
     interval = setInterval(render, 60000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); }, { signal: listeners.signal });

@@ -40,7 +40,8 @@ tr.zA[data-gdg-stub] > td > * { display: none !important; }
 tr.zA[data-gdg-hidden] { display: none !important; }
 
 tr.zA:has(.gdg-reading-controls) { position: relative !important; }
-tr.zA[data-gdg-reading-line]::after {
+tr.zA[data-gdg-reading-line]::after,
+tr.zA:has(.gdg-reading-add:is([data-gdg-hovered], :focus-within))::after {
   content: "";
   position: absolute;
   bottom: 0;
@@ -51,30 +52,48 @@ tr.zA[data-gdg-reading-line]::after {
   z-index: 4;
   pointer-events: none;
 }
+tr.zA:has(.gdg-reading-add:is([data-gdg-hovered], :focus-within))::after {
+  height: 0;
+  background: none;
+  border-bottom: 1px dashed #80868b;
+}
+tr.zA:has(.gdg-reading-controls:is([data-gdg-hovered], :focus-within)) {
+  z-index: 6;
+}
 .gdg-reading-controls {
   position: absolute;
   z-index: 6;
-  right: 8px;
+  left: 0;
   bottom: 0;
+  transform: translateY(50%);
   display: flex;
   align-items: center;
   gap: 4px;
   opacity: 0;
   pointer-events: none;
 }
-.gdg-reading-controls:is(.gdg-reading-add, .gdg-reading-existing) {
-  left: 50%;
-  right: auto;
-  transform: translateX(-50%);
-}
 .gdg-reading-options:not([hidden]) {
   display: flex;
   align-items: center;
   gap: 4px;
 }
-tr.zA:hover .gdg-reading-controls, .gdg-reading-controls:has(:focus-visible) {
+.gdg-reading-controls:is([data-gdg-hovered], :has(:focus-visible)) {
   opacity: 1;
   pointer-events: auto;
+}
+.gdg-reading-controls.gdg-reading-add > button {
+  border: 0;
+  background: transparent;
+  padding-right: 7px;
+  font: bold 12px/1 Arial, sans-serif;
+}
+.gdg-reading-add > button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #d3d5d7;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
 }
 .gdg-reading-controls button, .gdg-reading-controls input {
   box-sizing: border-box;
@@ -87,6 +106,10 @@ tr.zA:hover .gdg-reading-controls, .gdg-reading-controls:has(:focus-visible) {
   color: #222;
   cursor: pointer;
   font: 18px/20px Arial, sans-serif;
+}
+.gdg-reading-existing > button {
+  border-color: var(--gdg-reading-color);
+  background: color-mix(in srgb, var(--gdg-reading-color) 20%, white);
 }
 .gdg-reading-controls .gdg-reading-swatch {
   border: 2px solid #fff;
@@ -127,4 +150,8 @@ tr.zA:hover .gdg-reading-controls, .gdg-reading-controls:has(:focus-visible) {
 .gdg-reading-color-wrapper:is(:hover, :focus-within)::after {
   opacity: 1;
   visibility: visible;
+}
+.gdg-reading-controls > button::after {
+  left: 0;
+  transform: none;
 }
