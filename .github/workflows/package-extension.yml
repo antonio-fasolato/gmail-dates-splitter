@@ -1,0 +1,55 @@
+name: Package Chrome extension
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Run tests
+        run: node --test tests/*.test.js
+
+      - name: Build Chrome Web Store ZIP
+        run: |
+          mkdir -p "$RUNNER_TEMP/packages"
+          git archive --format=zip --output="$RUNNER_TEMP/packages/gmail-date-groups.zip" \
+            HEAD manifest.json _locales icons src
+
+      - name: Build signed CRX when a signing key is configured
+        env:
+          CHROME_EXTENSION_PRIVATE_KEY: ${{ secrets.CHROME_EXTENSION_PRIVATE_KEY }}
+        run: |
+          if [[ -z "$CHROME_EXTENSION_PRIVATE_KEY" ]]; then
+            echo "No signing key configured. Only the Chrome Web Store ZIP will be uploaded."
+            exit 0
+          fi
+
+          work_dir=$(mktemp -d "$RUNNER_TEMP/crx.XXXXXX")
+          trap 'rm -f -- "$work_dir/signing.pem"' EXIT
+          umask 077
+          printf '%s\n' "$CHROME_EXTENSION_PRIVATE_KEY" > "$work_dir/signing.pem"
+          unset CHROME_EXTENSION_PRIVATE_KEY
+
+          unzip -q "$RUNNER_TEMP/packages/gmail-date-groups.zip" -d "$work_dir/extension"
+          google-chrome --headless --user-data-dir="$work_dir/profile" \
+            --pack-extension="$work_dir/extension" --pack-extension-key="$work_dir/signing.pem"
+          mv "$work_dir/extension.crx" "$RUNNER_TEMP/packages/gmail-date-groups.crx"
+
+      - name: Upload packages
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: gmail-date-groups
+          path: ${{ runner.temp }}/packages/
+          if-no-files-found: error

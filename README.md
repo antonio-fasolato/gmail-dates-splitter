@@ -61,4 +61,10 @@ node --test tests/*.test.js
 
 For manual verification, test Gmail inboxes and other message lists, navigation and pagination, changing the list, collapse and expand, reload persistence, midnight and month boundaries, English and Italian browser languages, and both light and dark Gmail themes. Check the options preview, saving, reset, invalid inputs, and updates in open Gmail tabs, including collapsed bands and large fonts. Check that normal message clicks and selection still work. Test in each target browser before release.
 
+## Package for the Chrome Web Store
+
+Run **Package Chrome extension** from the repository's **Actions** tab or push a `v*` tag. After the run succeeds, download the `gmail-date-groups` artifact and extract it. Upload the inner `gmail-date-groups.zip` in the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole). Increase `version` in `manifest.json` before packaging an update; a Git tag does not change the manifest version.
+
+If your listing uses [Verified CRX Uploads](https://developer.chrome.com/docs/webstore/update#protect-your-package-updates), store the corresponding RSA private key in PEM format as the GitHub Actions secret `CHROME_EXTENSION_PRIVATE_KEY`. The workflow will also include `gmail-date-groups.crx`; upload that file for verified updates. The workflow packages the extension for manual upload.
+
 Gmail is a trademark of Google LLC. This independent project is not affiliated with or endorsed by Google.
