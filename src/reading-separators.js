@@ -7,6 +7,44 @@
   let separators = [];
   let ready = false;
   const rowControls = new WeakMap();
+  let hoveredControls = null;
+
+  function setHovered(controls) {
+    if (controls === hoveredControls) return;
+    hoveredControls?.removeAttribute('data-gdg-hovered');
+    hoveredControls = controls;
+    controls?.setAttribute('data-gdg-hovered', '');
+  }
+
+  function updateHover(event) {
+    const target = event.target;
+    const controls = target.closest?.('.gdg-reading-controls');
+    if (controls) {
+      setHovered(controls);
+      return;
+    }
+    let row = target.closest?.('tr.zA');
+    if (!row || !settings.enabled) return setHovered(null);
+    let rect = row.getBoundingClientRect();
+    // The pointer can approach the same boundary from either conversation.
+    const tolerance = 5;
+    if (Math.abs(event.clientY - rect.top) <= tolerance) {
+      row = row.previousElementSibling;
+      if (!row) return setHovered(null);
+      rect = row.getBoundingClientRect();
+    }
+    const state = rowControls.get(row);
+    if (!state || !state.controls.isConnected || Math.abs(event.clientY - rect.bottom) > tolerance ||
+        event.clientX < rect.left || event.clientX > rect.right) return setHovered(null);
+    if (!state.existing) {
+      // Gmail can hide the importance marker or use a different column layout.
+      const marker = row.querySelector('td.WA');
+      const sender = row.querySelector('td.yX');
+      const right = marker?.getBoundingClientRect().right || sender?.getBoundingClientRect().left;
+      if (event.clientX > (right > rect.left ? right : rect.left + 100)) return setHovered(null);
+    }
+    setHovered(state.controls);
+  }
 
   function inboxScope() {
     // Pagination may be represented in the hash; do not treat it as a different inbox.
@@ -48,6 +86,7 @@
   }
 
   function clear(container) {
+    if (container.contains(hoveredControls)) setHovered(null);
     container.querySelectorAll('.gdg-reading-controls').forEach((element) => element.remove());
     container.querySelectorAll('[data-gdg-reading-line]').forEach((row) => {
       row.removeAttribute('data-gdg-reading-line');
@@ -57,6 +96,7 @@
 
   function clearRow(row) {
     const state = rowControls.get(row);
+    if (state?.controls === hoveredControls) setHovered(null);
     if (state) state.controls.remove();
     rowControls.delete(row);
     row.removeAttribute('data-gdg-reading-line');
@@ -73,8 +113,11 @@
     for (let i = 0; i < rows.length; i++) {
       const row = rows[i];
       const upper = threadId(row);
-      const lower = rows[i + 1] && threadId(rows[i + 1]);
-      if (!upper || !lower || upper === lower || !row.firstElementChild) {
+      const next = row.nextElementSibling;
+      const lower = next?.matches('tr.zA') && threadId(next);
+      const collapsed = '[data-gdg-hidden], [data-gdg-stub]';
+      if (!upper || !lower || upper === lower || !row.firstElementChild ||
+          row.matches(collapsed) || next.matches(collapsed)) {
         clearRow(row);
         continue;
       }
@@ -174,5 +217,5 @@
     if (globalThis.GmailDateGroupsContextAvailable()) console.warn('[Gmail Date Groups] Could not load reading separators', error);
   });
   window.addEventListener('hashchange', redraw);
-  globalThis.GmailReadingSeparators = { render };
+  globalThis.GmailReadingSeparators = { render, updateHover, clearHover: () => setHovered(null) };
 })();
