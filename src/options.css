@@ -10,10 +10,14 @@ label, .preview-label { font-weight: 600; }
 input, select, button { font: inherit; }
 input[type="text"], input[type="number"], select { box-sizing: border-box; padding: 7px; max-width: 100%; }
 input[type="color"] { width: 70px; height: 36px; }
+#reading-colors input[type="color"]:disabled {
+  filter: grayscale(90%);
+  opacity: .5;
+}
 input[type="number"] { width: 120px; }
 select { max-width: 100%; }
 .control { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
-.control [data-reset] {
+.control :is([data-reset], [data-reading-reset]) {
   margin-left: auto;
   padding: 0;
   border: 0;
@@ -21,8 +25,8 @@ select { max-width: 100%; }
   color: light-dark(#0645ad, #8ab4f8);
   text-decoration: underline;
 }
-.control [data-reset]:hover { text-decoration-thickness: 2px; }
-.control [data-reset]:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.control :is([data-reset], [data-reading-reset]):hover { text-decoration-thickness: 2px; }
+.control :is([data-reset], [data-reading-reset]):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 small { line-height: 1.4; }
 .preview {
   box-sizing: border-box;
@@ -40,4 +44,4 @@ small { line-height: 1.4; }
 .preview:hover { background: var(--gdg-hover, #fbeaa6); }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
 button { padding: 8px 16px; cursor: pointer; }
-#status { min-height: 1.5em; }
+#status, #reading-status { min-height: 1.5em; }

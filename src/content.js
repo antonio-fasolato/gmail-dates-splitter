@@ -18,6 +18,24 @@
   let observer;
   let timer;
   let lastPad;
+  let interval;
+  let stopped = false;
+  const listeners = new AbortController();
+
+  function contextAvailable() {
+    if (stopped) return false;
+    try {
+      if (chrome.runtime && chrome.runtime.id) return true;
+    } catch (error) {
+      // Reloading or disabling the extension invalidates existing content scripts.
+    }
+    stopped = true;
+    if (observer) observer.disconnect();
+    clearTimeout(timer);
+    clearInterval(interval);
+    listeners.abort();
+    return false;
+  }
 
   function setAttr(element, name, value) {
     if (value == null || value === false) {
@@ -79,6 +97,7 @@
   }
 
   function render() {
+    if (!contextAvailable()) return;
     if (observer) observer.disconnect();
     try {
       const now = new Date();
@@ -86,12 +105,15 @@
       document.querySelectorAll('tr.zA').forEach((row) => {
         if (row.parentElement) containers.add(row.parentElement);
       });
-      containers.forEach((container) => processRows(container, now, bounds(now)));
+      containers.forEach((container) => {
+        processRows(container, now, bounds(now));
+        globalThis.GmailReadingSeparators.render(container);
+      });
       calibrate();
     } catch (error) {
-      console.warn('[Gmail Date Groups]', error);
+      if (contextAvailable()) console.warn('[Gmail Date Groups]', error);
     } finally {
-      if (observer && document.body) observer.observe(document.body, observeOptions);
+      if (contextAvailable() && observer && document.body) observer.observe(document.body, observeOptions);
     }
   }
 
@@ -112,19 +134,22 @@
   }
 
   function start() {
+    if (!contextAvailable()) return;
     observer = new MutationObserver((mutations) => {
       clearTimeout(timer);
       if (mutations.some(touchesList)) render();
       else timer = setTimeout(render, 150);
     });
     const block = (event) => {
+      if (!contextAvailable()) return;
       if (!bandRowAt(event)) return;
       event.preventDefault();
       event.stopImmediatePropagation();
     };
     ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'dblclick', 'contextmenu'].forEach((type) =>
-      window.addEventListener(type, block, true));
+      window.addEventListener(type, block, { capture: true, signal: listeners.signal }));
     window.addEventListener('click', (event) => {
+      if (!contextAvailable()) return;
       const row = bandRowAt(event);
       if (!row) return;
       event.preventDefault();
@@ -134,20 +159,21 @@
       if (collapsed.has(id)) collapsed.delete(id);
       else collapsed.add(id);
       chrome.storage.local.set({ collapsed: [...collapsed] }).catch((error) =>
-        console.warn('[Gmail Date Groups] Could not save collapsed groups', error));
+        { if (contextAvailable()) console.warn('[Gmail Date Groups] Could not save collapsed groups', error); });
       render();
-    }, true);
+    }, { capture: true, signal: listeners.signal });
     let hotRow = null;
     window.addEventListener('mousemove', (event) => {
+      if (!contextAvailable()) return;
       const row = bandRowAt(event);
       if (row === hotRow) return;
       if (hotRow) hotRow.removeAttribute(hot);
       hotRow = row;
       if (row) row.setAttribute(hot, '1');
-    }, { capture: true, passive: true });
+    }, { capture: true, passive: true, signal: listeners.signal });
     render();
-    setInterval(render, 60000);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
+    interval = setInterval(render, 60000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); }, { signal: listeners.signal });
   }
 
   function applyAppearance(value) {
@@ -156,6 +182,8 @@
     if (observer) render();
   }
 
+  globalThis.GmailDateGroupsRender = render;
+  globalThis.GmailDateGroupsContextAvailable = contextAvailable;
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area === 'local' && changes.appearance) applyAppearance(changes.appearance.newValue);
   });
@@ -163,6 +191,6 @@
     if (Array.isArray(data.collapsed)) collapsed = new Set(data.collapsed.filter((id) => keys.includes(id)));
     applyAppearance(data.appearance);
   }).catch((error) => {
-    console.warn('[Gmail Date Groups] Could not load collapsed groups', error);
+    if (contextAvailable()) console.warn('[Gmail Date Groups] Could not load collapsed groups', error);
   }).finally(start);
 })();

@@ -100,7 +100,7 @@
 
   // Avoid overwriting edits with a late storage response.
   for (const input of Object.values(inputs)) input.disabled = true;
-  document.querySelectorAll('button').forEach((button) => { button.disabled = true; });
+  form.querySelectorAll('button').forEach((button) => { button.disabled = true; });
   chrome.storage.local.get('appearance').then((data) => {
     fillForm(data.appearance);
   }).catch((error) => {
@@ -109,6 +109,91 @@
     status.textContent = message('loadError');
   }).finally(() => {
     for (const input of Object.values(inputs)) input.disabled = false;
-    document.querySelectorAll('button').forEach((button) => { button.disabled = false; });
+    form.querySelectorAll('button').forEach((button) => { button.disabled = false; });
+  });
+
+  const reading = globalThis.GmailReadingSettings;
+  const readingForm = document.getElementById('reading-form');
+  const readingStatus = document.getElementById('reading-status');
+  const enabled = document.getElementById('reading-enabled');
+  const colorInputs = reading.defaults.colors.map((defaultColor, index) => {
+    const field = document.createElement('div');
+    field.className = 'field';
+    const label = document.createElement('label');
+    const name = `${message('readingPresetColor')} ${index + 1}`;
+    label.textContent = name;
+    const input = document.createElement('input');
+    input.type = 'color';
+    input.id = `reading-color-${index}`;
+    label.htmlFor = input.id;
+    const control = document.createElement('div');
+    control.className = 'control';
+    const reset = document.createElement('button');
+    reset.type = 'button';
+    reset.dataset.readingReset = String(index);
+    reset.textContent = message('resetOption');
+    reset.setAttribute('aria-label', `${message('resetOption')}: ${name}`);
+    reset.addEventListener('click', () => {
+      input.value = defaultColor;
+      readingStatus.textContent = '';
+    });
+    control.append(input, reset);
+    field.append(label, control);
+    document.getElementById('reading-colors').append(field);
+    return input;
+  });
+  const enabledReset = readingForm.querySelector('[data-reading-reset="enabled"]');
+  function updateReadingAvailability() {
+    document.getElementById('reading-colors').querySelectorAll('input, button').forEach((element) => {
+      element.disabled = !enabled.checked;
+    });
+  }
+  enabledReset.setAttribute('aria-label', `${message('resetOption')}: ${message('readingEnabled')}`);
+  enabledReset.addEventListener('click', () => {
+    enabled.checked = reading.defaults.enabled;
+    updateReadingAvailability();
+    readingStatus.textContent = '';
+  });
+  function fillReading(value) {
+    const settings = reading.normalize(value);
+    enabled.checked = settings.enabled;
+    colorInputs.forEach((input, index) => { input.value = settings.colors[index]; });
+    updateReadingAvailability();
+  }
+  function readReading() {
+    return reading.normalize({ enabled: enabled.checked, colors: colorInputs.map((input) => input.value) });
+  }
+  readingForm.addEventListener('input', () => { readingStatus.textContent = ''; });
+  enabled.addEventListener('change', updateReadingAvailability);
+  readingForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    try {
+      await chrome.storage.local.set({ readingSettings: readReading() });
+      readingStatus.textContent = message('savedMessage');
+    } catch (error) {
+      console.warn('[Gmail Date Groups] Could not save reading settings', error);
+      readingStatus.textContent = message('saveError');
+    }
+  });
+  document.getElementById('reading-reset-all').addEventListener('click', async () => {
+    try {
+      await chrome.storage.local.set({ readingSettings: reading.normalize() });
+      fillReading();
+      readingStatus.textContent = message('resetMessage');
+    } catch (error) {
+      console.warn('[Gmail Date Groups] Could not reset reading settings', error);
+      readingStatus.textContent = message('saveError');
+    }
+  });
+  readingForm.querySelectorAll('input, button').forEach((element) => { element.disabled = true; });
+  chrome.storage.local.get('readingSettings').then((data) => {
+    fillReading(data.readingSettings);
+  }).catch((error) => {
+    console.warn('[Gmail Date Groups] Could not load reading settings', error);
+    fillReading();
+    readingStatus.textContent = message('loadError');
+  }).finally(() => {
+    readingForm.querySelectorAll('input, button').forEach((element) => { element.disabled = false; });
+    updateReadingAvailability();
   });
 })();
